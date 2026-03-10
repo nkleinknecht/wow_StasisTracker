@@ -775,12 +775,13 @@ local eventFrame = CreateFrame("Frame")
 eventFrame:RegisterEvent("ADDON_LOADED")
 eventFrame:RegisterEvent("UNIT_AURA")
 eventFrame:RegisterEvent("UNIT_SPELLCAST_START")
-    eventFrame:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED")
+eventFrame:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED")
 eventFrame:RegisterEvent("UNIT_SPELLCAST_CHANNEL_START")
 eventFrame:RegisterEvent("UNIT_SPELLCAST_CHANNEL_STOP")
 eventFrame:RegisterEvent("UNIT_SPELLCAST_INTERRUPTED")
 eventFrame:RegisterEvent("UNIT_SPELLCAST_FAILED")
 eventFrame:RegisterEvent("UNIT_SPELLCAST_EMPOWER_STOP")
+eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
 
 eventFrame:SetScript("OnEvent", function(self, event, arg1, arg2, arg3)
     if event == "ADDON_LOADED" and arg1 == ADDON_NAME then
@@ -799,6 +800,16 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, arg2, arg3)
         ApplyLayout()
 
         print("|cFFB388FFStasisTracker|r loaded.  /stasis to open settings.")
+
+    elseif event == "PLAYER_ENTERING_WORLD" then
+        -- Reset all state cleanly on every zone/load
+        testMode      = false
+        stasisActive  = false
+        armedExpiry   = nil
+        lastAddedTime = {}
+        trackedSpells = {}
+        HideFrame()
+        timerBar:Hide()
 
     elseif event == "UNIT_AURA" then
         if arg1 ~= "player" then return end
@@ -847,6 +858,24 @@ end)
 -------------------------------------------------------------------------------
 
 SLASH_STASISTRACKER1 = "/stasis"
+SLASH_STASISTRACKERDEBUG1 = "/stasisdebug"
+SlashCmdList["STASISTRACKERDEBUG"] = function()
+    print("|cFFB388FFStasisTracker Debug:|r")
+    print("  stasisActive = " .. tostring(stasisActive))
+    print("  testMode     = " .. tostring(testMode))
+    print("  trackedSpells count = " .. #trackedSpells)
+    print("  armedExpiry  = " .. tostring(armedExpiry))
+    local phase = CheckStasisAura()
+    print("  CheckStasisAura() = " .. tostring(phase))
+    local rec = C_UnitAuras.GetPlayerAuraBySpellID(STASIS_RECORD_ID)
+    local arm = C_UnitAuras.GetPlayerAuraBySpellID(STASIS_ARMED_ID)
+    print("  Record aura (370537) = " .. tostring(rec ~= nil))
+    print("  Armed aura  (370562) = " .. tostring(arm ~= nil))
+    print("  IsInGroup(0) = " .. tostring(IsInGroup(0)))
+    print("  IsInGroup(1) = " .. tostring(IsInGroup(1)))
+    print("  frame shown  = " .. tostring(frame:IsShown()))
+end
+
 SlashCmdList["STASISTRACKER"] = function()
     settingsPanel:SetShown(not settingsPanel:IsShown())
 end
