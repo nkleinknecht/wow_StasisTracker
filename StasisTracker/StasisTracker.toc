@@ -1,0 +1,14 @@
+## Interface: 120001
+## Title: StasisTracker
+## Notes: Tracks spells cast during Preservation Evoker's Stasis buff
+## Author: Claude
+## Version: 2.0
+## DefaultState: Enabled
+## SavedVariables: StasisTrackerDB
+
+Libs\LibStub\LibStub.lua
+Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
+Libs\LibDataBroker-1.1\LibDataBroker-1.1.lua
+Libs\LibDBIcon-1.0\LibDBIcon-1.0.lua
+
+StasisTracker.lua
